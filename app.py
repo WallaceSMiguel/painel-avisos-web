@@ -1475,7 +1475,7 @@ def leitor_baixar_exe():
 
 
 EXTENSAO_DIR = BASE_DIR / "leitor_extensao"
-EXTENSAO_ARQUIVOS = ("manifest.json", "background.js", "conteudo.js", "opcoes.html", "opcoes.js",
+EXTENSAO_ARQUIVOS = ("manifest.json", "background.js", "conteudo.js", "manter_ativo.js", "opcoes.html", "opcoes.js",
                      "config.js", "COMO INSTALAR.txt")
 
 
