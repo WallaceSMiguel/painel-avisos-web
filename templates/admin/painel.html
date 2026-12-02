@@ -121,6 +121,23 @@
                     </div>
                 </div>
                 <div class="card-corpo">
+                    <div class="validade-envio">
+                        <div class="linha-campos tres">
+                            <div class="campo"><label for="eInicio">Entra no ar em</label><input class="input" id="eInicio" type="datetime-local"><span class="ajuda">Vazio = assim que enviar</span></div>
+                            <div class="campo"><label for="eDias">Fica no ar por (dias)</label><input class="input" id="eDias" type="number" min="1" max="3650" placeholder="Sem prazo"><span class="ajuda">Vazio = até você tirar</span></div>
+                            <div class="campo"><label for="eHora">Sai do ar às</label><input class="input" id="eHora" type="time" value="18:00"><span class="ajuda">Horário do último dia</span></div>
+                        </div>
+                        <div class="prazos-rapidos" data-alvo="eDias">
+                            <span class="muted">Atalhos:</span>
+                            <button type="button" class="btn btn-mini" data-dias="">Sem prazo</button>
+                            <button type="button" class="btn btn-mini" data-dias="1">Só hoje</button>
+                            <button type="button" class="btn btn-mini" data-dias="3">3 dias</button>
+                            <button type="button" class="btn btn-mini" data-dias="7">1 semana</button>
+                            <button type="button" class="btn btn-mini" data-dias="15">15 dias</button>
+                            <button type="button" class="btn btn-mini" data-dias="30">30 dias</button>
+                        </div>
+                        <div class="resumo-validade" id="eResumo"></div>
+                    </div>
                     <label class="soltar" id="soltarAvisos">
                         <input type="file" id="arquivoAvisos" multiple accept="image/*,video/*,.mkv,.avi,.wmv,.mov">
                         <i class="fa-solid fa-photo-film grande"></i>
@@ -397,9 +414,23 @@ token = SEU_TOKEN</pre>
                 <div class="campo" id="mDuracaoCampo"><label for="mDuracao">Tempo na tela (segundos)</label><input class="input" id="mDuracao" type="number" min="3" max="600" placeholder="Padrão"></div>
             </div>
             <div class="linha-campos">
+                <div class="campo"><label for="mDias">Fica no ar por (dias)</label><input class="input" id="mDias" type="number" min="1" max="3650" placeholder="Escolha para calcular a saída"><span class="ajuda">Contando do dia em que entra no ar</span></div>
+                <div class="campo"><label for="mHora">Sai do ar às</label><input class="input" id="mHora" type="time" value="18:00"></div>
+            </div>
+            <div class="prazos-rapidos" data-alvo="mDias">
+                <span class="muted">Atalhos:</span>
+                <button type="button" class="btn btn-mini" data-dias="">Sem prazo</button>
+                <button type="button" class="btn btn-mini" data-dias="1">Só hoje</button>
+                <button type="button" class="btn btn-mini" data-dias="3">3 dias</button>
+                <button type="button" class="btn btn-mini" data-dias="7">1 semana</button>
+                <button type="button" class="btn btn-mini" data-dias="15">15 dias</button>
+                <button type="button" class="btn btn-mini" data-dias="30">30 dias</button>
+            </div>
+            <div class="linha-campos">
                 <div class="campo"><label for="mInicio">Entra no ar em</label><input class="input" id="mInicio" type="datetime-local"><span class="ajuda">Vazio = já está valendo</span></div>
                 <div class="campo"><label for="mFim">Sai do ar em</label><input class="input" id="mFim" type="datetime-local"><span class="ajuda">Vazio = sem data para sair</span></div>
             </div>
+            <div class="resumo-validade" id="mResumo"></div>
             <div class="opcao">
                 <div class="opcao-texto"><b>Ativo</b><small>Desligue para pausar sem apagar</small></div>
                 <label class="chave"><input type="checkbox" id="mAtivo"><span></span></label>
