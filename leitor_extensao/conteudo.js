@@ -3,6 +3,10 @@
 // A leitura é a mesma do leitor_messenger.py (atributos data-qe-id estáveis).
 (() => {
   "use strict";
+  // a extensão pode colocar este leitor de novo na página (depois de atualizada):
+  // se já existe um leitor vivo aqui, não cria outro
+  if (typeof window.__leitorMessengerVivo === "function" && window.__leitorMessengerVivo()) return;
+  window.__leitorMessengerVivo = () => { try { return !!chrome.runtime.id; } catch (e) { return false; } };
 
   function lerTela() {
     const abaPend = document.querySelector('[data-qe-id="attendance-tab-pending"]');

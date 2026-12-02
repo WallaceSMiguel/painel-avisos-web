@@ -229,16 +229,53 @@ chrome.runtime.onMessage.addListener((msg) => {
 });
 
 // a cada 30 s pergunta às abas do Messenger (funciona com a aba em segundo plano)
-async function rodada() {
-  // o Messenger pode abrir direto (gestta) ou dentro do Onvio
-  const abas = await chrome.tabs.query({ url: ["https://app.gestta.com.br/*", "https://onvio.com.br/*", "https://*.onvio.com.br/*"] });
-  for (const aba of abas) {
+const URLS_MESSENGER = ["https://app.gestta.com.br/*", "https://onvio.com.br/*", "https://*.onvio.com.br/*"];
+
+// pede a leitura para a aba; se a extensão foi atualizada depois que a aba abriu,
+// o leitor ainda não está na página: coloca ele lá e tenta de novo
+async function lerAba(aba) {
+  try {
+    return await chrome.tabs.sendMessage(aba.id, { tipo: "ler" });
+  } catch (e) {
+    if (!/gestta\.com\.br/.test(aba.url || "")) return null;
     try {
-      const resp = await chrome.tabs.sendMessage(aba.id, { tipo: "ler" });
-      if (resp && resp.dados) { await processar(resp.dados); return; }
-    } catch (e) { /* aba ainda carregando */ }
+      await chrome.scripting.executeScript({ target: { tabId: aba.id, allFrames: true }, files: ["manter_ativo.js"], world: "MAIN" });
+      await chrome.scripting.executeScript({ target: { tabId: aba.id, allFrames: true }, files: ["conteudo.js"] });
+      return await chrome.tabs.sendMessage(aba.id, { tipo: "ler" });
+    } catch (e2) {
+      return null;
+    }
   }
-  // nenhuma aba do Messenger aberta (ou caiu no login)
+}
+
+async function rodada() {
+  const abas = await chrome.tabs.query({ url: URLS_MESSENGER });
+  const { falhas_aba = {} } = await chrome.storage.session.get("falhas_aba");
+  let leu = false;
+  for (const aba of abas) {
+    // não deixa o Chrome descartar a aba do Messenger para economizar memória
+    if (aba.autoDiscardable !== false) chrome.tabs.update(aba.id, { autoDiscardable: false }).catch(() => {});
+    // aba já descartada (fica cinza / "recarregar"): carrega de novo em segundo plano
+    if (aba.discarded) { chrome.tabs.reload(aba.id).catch(() => {}); continue; }
+
+    const resp = await lerAba(aba);
+    if (resp && resp.dados) {
+      falhas_aba[aba.id] = 0;
+      if (!leu) { await processar(resp.dados); leu = true; }
+      continue;
+    }
+    // a página do Messenger não responde há ~2 min e o atendente não está nela: recarrega
+    falhas_aba[aba.id] = (falhas_aba[aba.id] || 0) + 1;
+    if (falhas_aba[aba.id] >= 4 && !aba.active && /gestta\.com\.br/.test(aba.url || "")) {
+      falhas_aba[aba.id] = 0;
+      chrome.tabs.reload(aba.id).catch(() => {});
+    }
+  }
+  const semResposta = ((await chrome.storage.session.get("sem_resposta")).sem_resposta || 0);
+  await chrome.storage.session.set({ falhas_aba, sem_resposta: leu ? 0 : semResposta + 1 });
+  if (leu) return;
+  // só avisa a TV depois de ~1,5 min sem conseguir ler (evita piscar)
+  if (semResposta + 1 < 3) return;
   await carregarEstado();
   await enviar({ status: "login_necessario", mensagem: "Abra o Messenger (Onvio) no Chrome do atendimento" }, false);
   await salvarEstado();

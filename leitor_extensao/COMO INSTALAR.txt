@@ -16,7 +16,10 @@ INSTALAR (uma vez, no Chrome do atendente)
 
 USAR
 - Faça login no Onvio e abra o Messenger, como sempre.
-- Deixe a aba do Messenger aberta (pode ficar em segundo plano).
+- Deixe a aba do Messenger aberta. Pode trabalhar em outras abas e janelas:
+  a extensão mantém o Messenger conectado em segundo plano.
+- Dica: clique com o botão direito na aba do Messenger -> "Fixar".
+  Assim ela não é fechada sem querer.
 - Os nomes aparecem quando a aba "Pendentes" está selecionada.
   Em outra aba, a TV mostra a quantidade e mantém os últimos nomes.
 - Clicando no ícone da extensão você vê o último envio para o painel.
@@ -26,3 +29,8 @@ IMPORTANTE
   ao mesmo tempo fazem a TV alternar entre as listas.
 - Se o Chrome for fechado, a TV mostra o aviso para abrir o Messenger.
 - A extensão só lê a tela: não clica, não responde e não muda nada no Messenger.
+
+ATUALIZAR PARA UMA VERSÃO NOVA
+1. Extraia o .zip novo POR CIMA da mesma pasta (substituir os arquivos).
+2. Em chrome://extensions, clique no botão de recarregar (seta circular)
+   do "Leitor do Messenger". O token continua salvo.
