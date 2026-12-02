@@ -1017,6 +1017,14 @@ def api_atendimento_push():
                 "hora": texto(c.get("hora"))[:10],
                 "espera_min": int(c.get("espera_min") or 0),
             })
+    # Se um leitor está lendo o Messenger (status "ok"), um aviso de outro leitor
+    # (ex.: o programa antigo do PC, sem login) não derruba o card da TV.
+    agora = time.time()
+    atual = atendimento_ler()
+    ultimo_ok = float(atual.get("ok_ts") or 0)
+    if limpo["status"] != "ok" and agora - ultimo_ok < ATENDIMENTO_VALIDADE:
+        return jsonify({"ok": True, "ignorado": True, "mostrar": sim(cfg("mostrar_atendimento", "sim"))})
+    limpo["ok_ts"] = agora if limpo["status"] == "ok" else ultimo_ok
     atendimento_gravar(limpo)
     return jsonify({"ok": True, "mostrar": sim(cfg("mostrar_atendimento", "sim"))})
 
