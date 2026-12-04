@@ -47,6 +47,39 @@
         return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
     }
 
+    /* ---------- validade dos avisos (dias no ar + horário de saída) ---------- */
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+    function isoLocal(d) {
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    }
+    // N dias contando o dia em que entra no ar: 1 = sai no mesmo dia, no horário escolhido
+    function calcularFim(inicio, dias, hora) {
+        dias = parseInt(dias, 10);
+        if (!dias || dias < 1) return "";
+        var base = inicio ? new Date(inicio) : new Date();
+        if (isNaN(base)) base = new Date();
+        var hm = (hora || "18:00").split(":");
+        return isoLocal(new Date(base.getFullYear(), base.getMonth(), base.getDate() + dias - 1,
+            parseInt(hm[0], 10) || 0, parseInt(hm[1], 10) || 0));
+    }
+    var DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+    function dataExtenso(iso) {
+        var d = new Date(iso);
+        return DIAS_SEMANA[d.getDay()] + ", " + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear() +
+            " às " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    }
+    function resumoValidade(inicio, fim) {
+        var agoraD = new Date();
+        var ini = inicio ? new Date(inicio) : null;
+        var entra = ini && ini > agoraD ? "Entra no ar " + dataExtenso(inicio) : "Entra no ar na hora";
+        if (!fim) return { texto: entra + " e fica até você tirar.", erro: false };
+        var f = new Date(fim);
+        if (ini && f <= ini) return { texto: "A saída ficou antes da entrada. Aumente os dias ou o horário.", erro: true };
+        if (f <= agoraD) return { texto: "Esse horário de saída já passou (" + dataExtenso(fim) + "). Aumente os dias ou o horário.", erro: true };
+        return { texto: entra + " e sai da TV sozinho " + dataExtenso(fim) + ".", erro: false };
+    }
+    function mostrarResumo(el, r) { el.textContent = r.texto; el.classList.toggle("erro", r.erro); }
+
     function haQuanto(iso) {
         if (!iso) return "";
         var s = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -340,15 +373,36 @@
         return /^video\//.test(f.type) || /\.(mp4|mov|mkv|avi|wmv|webm|m4v)$/i.test(f.name) ? "fa-film" : "fa-image";
     }
 
+    $$(".prazos-rapidos button").forEach(function (b) {
+        b.addEventListener("click", function () {
+            var alvo = document.getElementById(b.parentNode.getAttribute("data-alvo"));
+            alvo.value = b.getAttribute("data-dias");
+            if (alvo.id === "mDias" && !alvo.value) $("#mFim").value = "";
+            alvo.dispatchEvent(new Event("input"));
+        });
+    });
+
+    function validadeEnvio() {
+        var inicio = $("#eInicio").value;
+        var fim = calcularFim(inicio, $("#eDias").value, $("#eHora").value);
+        return { inicio: inicio, fim: fim, resumo: resumoValidade(inicio, fim) };
+    }
+    function atualizarResumoEnvio() { mostrarResumo($("#eResumo"), validadeEnvio().resumo); }
+    ["#eInicio", "#eDias", "#eHora"].forEach(function (s) { $(s).addEventListener("input", atualizarResumoEnvio); });
+    atualizarResumoEnvio();
+    setInterval(atualizarResumoEnvio, 60000);
+
     function adicionarArquivos(arquivos) {
         var posicao = ($('input[name="posicaoEnvio"]:checked') || {}).value || "carrossel";
+        var validade = validadeEnvio();
+        if (validade.resumo.erro) { toast(validade.resumo.texto, true); return; }
         Array.prototype.forEach.call(arquivos, function (f) {
             var el = document.createElement("div");
             el.className = "envio";
             el.innerHTML = '<i class="fa-solid ' + iconeArquivo(f) + '"></i><div style="min-width:0"><div class="envio-nome">' + esc(f.name) +
                 '</div><div class="envio-etapa">Aguardando…</div></div><span class="muted" style="font-size:12px">' + (f.size / 1048576).toFixed(1) + ' MB</span><div class="barra"><div></div></div>';
             $("#envios").prepend(el);
-            filaEnvio.push({ arquivo: f, el: el, posicao: posicao });
+            filaEnvio.push({ arquivo: f, el: el, posicao: posicao, inicio: validade.inicio, fim: validade.fim });
         });
         proximoEnvio();
     }
@@ -366,6 +420,8 @@
         var fd = new FormData();
         fd.append("arquivo", item.arquivo);
         fd.append("posicao", item.posicao);
+        fd.append("inicio", item.inicio || "");
+        fd.append("fim", item.fim || "");
         var xhr = new XMLHttpRequest();
         xhr.open("POST", "/admin/api/avisos/upload");
         xhr.setRequestHeader("X-CSRF-Token", CSRF);
@@ -457,6 +513,9 @@
         $("#mDuracaoCampo").style.display = a.tipo === "video" ? "none" : "";
         $("#mInicio").value = (a.inicio || "").slice(0, 16);
         $("#mFim").value = (a.fim || "").slice(0, 16);
+        $("#mDias").value = "";
+        $("#mHora").value = a.fim && a.fim.length >= 16 ? a.fim.slice(11, 16) : "18:00";
+        atualizarResumoModal();
         $("#mAtivo").checked = !!a.ativo;
         $("#modalAviso").classList.add("aberto");
         setTimeout(function () { $("#mTitulo").focus(); }, 50);
@@ -469,6 +528,14 @@
         $("#mPrevia").innerHTML = "";
         editando = null;
     }
+
+    function atualizarResumoModal() { mostrarResumo($("#mResumo"), resumoValidade($("#mInicio").value, $("#mFim").value)); }
+    function recalcularFimModal() {
+        if ($("#mDias").value) $("#mFim").value = calcularFim($("#mInicio").value, $("#mDias").value, $("#mHora").value);
+        atualizarResumoModal();
+    }
+    ["#mDias", "#mHora", "#mInicio"].forEach(function (s) { $(s).addEventListener("input", recalcularFimModal); });
+    $("#mFim").addEventListener("input", function () { $("#mDias").value = ""; atualizarResumoModal(); });
 
     $$("[data-fechar]").forEach(function (b) { b.addEventListener("click", fecharModal); });
     $("#modalAviso").addEventListener("click", function (e) { if (e.target.id === "modalAviso") fecharModal(); });

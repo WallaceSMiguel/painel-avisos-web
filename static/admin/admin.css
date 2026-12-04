@@ -205,6 +205,13 @@ textarea.input { resize: vertical; min-height: 84px; }
 .input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(255, 90, 10, 0.18); }
 input[type="datetime-local"].input { color-scheme: dark; }
 .linha-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.linha-campos.tres { grid-template-columns: 1.4fr 1fr 1fr; }
+.validade-envio { margin-bottom: 16px; }
+.prazos-rapidos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 10px; font-size: 13px; }
+.btn.btn-mini { padding: 4px 10px; font-size: 12.5px; min-height: 0; }
+.resumo-validade { font-size: 13px; color: var(--text-2); min-height: 18px; margin-bottom: 12px; }
+.resumo-validade.erro { color: var(--err); font-weight: 700; }
+@media (max-width: 720px) { .linha-campos.tres { grid-template-columns: 1fr; } }
 
 .chave {
     position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; cursor: pointer;

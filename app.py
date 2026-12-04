@@ -1161,15 +1161,24 @@ def api_avisos_upload():
     posicao = "destaque" if request.form.get("posicao") == "destaque" else "carrossel"
     titulo = texto(request.form.get("titulo"))[:200]
     tipo = "video" if ext in EXT_VIDEO else "imagem"
+    # validade: quando entra e quando sai do ar sozinho (vazio = agora / sem prazo)
+    inicio, fim = texto(request.form.get("inicio"))[:19], texto(request.form.get("fim"))[:19]
+    ini_dt, fim_dt = ler_data_hora(inicio), ler_data_hora(fim)
+    if (inicio and not ini_dt) or (fim and not fim_dt):
+        return jsonify({"erro": "Data de entrada ou de saída do ar inválida."}), 400
+    if ini_dt and fim_dt and fim_dt <= ini_dt:
+        return jsonify({"erro": "A saída do ar ficou antes da entrada."}), 400
+    if fim_dt and fim_dt <= agora():
+        return jsonify({"erro": "O horário de saída do ar já passou. Aumente os dias ou o horário."}), 400
     con = db()
     if posicao == "destaque":      # só um aviso em destaque por vez
         con.execute("UPDATE avisos SET posicao='carrossel' WHERE posicao='destaque'")
     ordem = (con.execute("SELECT COALESCE(MAX(ordem), 0) FROM avisos").fetchone()[0] or 0) + 1
     quando = agora().isoformat(timespec="seconds")
     cur = con.execute(
-        "INSERT INTO avisos (titulo, tipo, posicao, ativo, ordem, status, progresso, nome_original, "
-        "criado_por, criado_em, atualizado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-        (titulo, tipo, posicao, 1, ordem, "fila" if tipo == "video" else "processando", 0,
+        "INSERT INTO avisos (titulo, tipo, posicao, ativo, ordem, inicio, fim, status, progresso, nome_original, "
+        "criado_por, criado_em, atualizado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (titulo, tipo, posicao, 1, ordem, inicio, fim, "fila" if tipo == "video" else "processando", 0,
          nome_original, session.get("nome", ""), quando, quando))
     aviso_id = cur.lastrowid
     con.commit()
