@@ -20,8 +20,10 @@ USAR
   a extensão mantém o Messenger conectado em segundo plano.
 - Dica: clique com o botão direito na aba do Messenger -> "Fixar".
   Assim ela não é fechada sem querer.
-- Os nomes aparecem quando a aba "Pendentes" está selecionada.
-  Em outra aba, a TV mostra a quantidade e mantém os últimos nomes.
+- A extensão abre sozinha uma janela do Messenger MINIMIZADA e sem som,
+  sempre na aba "Pendentes", só para ler os nomes. Não feche essa janela:
+  é ela que manda os nomes para a TV enquanto você trabalha em
+  "Em atendimento" ou nas conversas.
 - Clicando no ícone da extensão você vê o último envio para o painel.
 
 IMPORTANTE
