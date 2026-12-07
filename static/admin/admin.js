@@ -685,7 +685,7 @@
 
     $("#btnSalvarConfig").addEventListener("click", function () {
         var o = {};
-        ["empresa_titulo", "empresa_subtitulo", "rodape", "tempo_imagem", "tema_tv", "recados_tv"].forEach(function (k) {
+        ["empresa_titulo", "empresa_subtitulo", "rodape", "tempo_imagem"].forEach(function (k) {
             o[k] = $('[data-config="' + k + '"]').value;
         });
         salvarConfig(o, "Salvo. A TV atualiza em poucos segundos.");
