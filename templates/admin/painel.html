@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="/static/admin/admin.css">
+    <link rel="stylesheet" href="/static/admin/admin.css?v=20261207">
 </head>
 <body>
 <div class="app">
@@ -330,7 +330,7 @@ token = SEU_TOKEN</pre>
                                 <option value="mosaico">Mosaico: blocos</option>
                                 <option value="linha">Linha do dia: agenda em linha do tempo</option>
                             </select>
-                            <span class="ajuda">Troque quando quiser. As TVs mudam sozinhas em poucos segundos.</span></div>
+                            <span class="ajuda">Troque quando quiser. As TVs mudam sozinhas em até 10 segundos.</span></div>
                         <div class="campo"><label for="cRecados">Recados da faixa (tema Pulso), um por linha</label><textarea class="input" id="cRecados" data-config="recados_tv" maxlength="1000" rows="3" placeholder="Ex.: Reunião geral sexta às 17h"></textarea><span class="ajuda">Em branco, a faixa mostra o texto do rodapé.</span></div>
                         <div class="campo"><label for="cTempo">Tempo padrão de cada imagem (segundos)</label><input class="input" id="cTempo" type="number" min="3" max="600" data-config="tempo_imagem" style="max-width:140px"><span class="ajuda">Vídeos passam até o fim. Cada aviso pode ter um tempo próprio.</span></div>
                         <div class="opcao">
@@ -425,7 +425,7 @@ token = SEU_TOKEN</pre>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script src="/static/alerta.js"></script>
-<script src="/static/admin/admin.js"></script>
+<script src="/static/alerta.js?v=20261207"></script>
+<script src="/static/admin/admin.js?v=20261207"></script>
 </body>
 </html>
