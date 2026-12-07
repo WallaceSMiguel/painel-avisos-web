@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="/static/temas.css">
 
     <style>
         /* =====================================================
@@ -1358,6 +1359,7 @@
 <div id="somBloqueado"><i class="fa-solid fa-volume-xmark"></i>Toque na tela ou aperte OK no controle para ativar o som dos alertas</div>
 
 <script src="/static/alerta.js"></script>
+<script src="/static/temas.js"></script>
 
 <script>
 
@@ -1749,6 +1751,7 @@
             log("slide " + (currentSlide + 1) + ": vídeo " + (aviso.imagem || aviso.arquivo));
             pararManterAcordada();   // libera o decodificador para o aviso
             iniciarVideoNoSlide(slide, aviso, sessao);
+            if (window.Temas) Temas.slide(currentSlide, 0, true);
         } else {
             log("slide " + (currentSlide + 1) + ": imagem");
             iniciarManterAcordada();
@@ -1756,6 +1759,7 @@
             slideTimer = setTimeout(function () {
                 if (sessao === sessaoSlide) nextSlide();
             }, segs > 0 ? segs * 1000 : TEMPO_IMAGEM);
+            if (window.Temas) Temas.slide(currentSlide, segs > 0 ? segs : TEMPO_IMAGEM / 1000, false);
         }
     }
 
@@ -1909,6 +1913,7 @@
                     '<i class="fa-solid fa-door-closed"></i>' +
                     '<span>Nenhuma reunião agendada</span>' +
                 '</div>';
+            if (window.Temas) Temas.salas(salas);
             return;
         }
 
@@ -1978,6 +1983,7 @@
 
         // espera o navegador desenhar para medir a altura
         setTimeout(iniciarRolagemSalas, 800);
+        if (window.Temas) Temas.salas(salas);
     }
 
     /* ---------------------------------------------------------
@@ -2124,6 +2130,7 @@
         if (t && texto(configuracoes.empresa_titulo)) t.textContent = texto(configuracoes.empresa_titulo);
         if (s) s.textContent = texto(configuracoes.empresa_subtitulo);
         if (r) r.textContent = texto(configuracoes.rodape);
+        if (window.Temas) Temas.aplicar(configuracoes);
     }
 
     function carregarPainel(forcar) {

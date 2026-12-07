@@ -1,0 +1,207 @@
+/* =========================================================
+   TEMAS DA TV  (escolhidos no admin > Configurações)
+   body.tema-atual   -> layout original, nada muda
+   body.tema-pulso   -> atual + movimento + faixa de recados
+   body.tema-cinema  -> aviso em tela cheia + barra embaixo
+   body.tema-mosaico -> blocos
+   body.tema-linha   -> agenda em linha do tempo
+========================================================= */
+
+/* elementos extras: escondidos por padrão (tema atual) */
+.tema-seg, .tema-progresso, .tema-miniaturas, .tema-relogio,
+.tema-prox, .tema-recado, .tema-timeline, .tema-ticker { display: none; }
+
+@keyframes temaEntra { from { opacity: 0; transform: translateX(3rem); } to { opacity: 1; transform: none; } }
+@keyframes temaFade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes temaVira  { from { opacity: 0; transform: perspective(60rem) rotateX(-70deg); } to { opacity: 1; transform: none; } }
+@keyframes temaTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes temaPulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 10, .55); } 50% { box-shadow: 0 0 0 1.1rem rgba(255, 90, 10, 0); } }
+
+/* ---------- barra de progresso do aviso (todos os temas novos) ---------- */
+body.tema-pulso .tema-progresso, body.tema-cinema .tema-progresso,
+body.tema-mosaico .tema-progresso, body.tema-linha .tema-progresso {
+    display: block; position: absolute; left: 0; right: 0; bottom: 0; height: .35rem;
+    background: rgba(255, 255, 255, .12); z-index: 45; overflow: hidden;
+}
+#temaBarra { height: 100%; width: 0; background: linear-gradient(90deg, var(--primaria-escuro), var(--primaria-claro)); }
+
+/* ---------- card "Próxima reunião" ---------- */
+.tema-prox { align-items: center; justify-content: space-between; padding: 1rem 1.4rem; border-radius: 1.3rem;
+    background: linear-gradient(135deg, var(--primaria), var(--primaria-escuro)); color: #fff;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .45); }
+.tema-prox.tema-breve { animation: temaPulsa 2s ease-out infinite; }
+.tema-prox-info { min-width: 0; }
+.tema-prox-rot { font-size: .75rem; font-weight: 900; letter-spacing: .14em; opacity: .9; }
+.tema-prox-nome { font-size: 1.45rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tema-prox-quando { text-align: right; flex-shrink: 0; margin-left: 1rem; }
+.tema-prox-tempo { font-size: 2.2rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* =========================================================
+   PULSO
+========================================================= */
+body.tema-pulso .tema-seg { display: inline; margin-left: .1rem; font-size: 1rem; font-weight: 800; color: var(--primaria-claro); font-variant-numeric: tabular-nums; }
+body.tema-pulso .side-col { display: flex; flex-direction: column; }
+body.tema-pulso .side-col > .panel { flex: none; }
+body.tema-pulso .side-col > .rooms-panel { flex: 1 1 auto; min-height: 0; }
+body.tema-pulso .tema-prox { display: flex; flex: none; }
+body.tema-pulso .tema-prox.tema-vazio { display: none; }
+body.tema-pulso .slide img { transition: transform 9s ease-out; }
+body.tema-pulso .slide.active img { transform: scale(1.12); }
+body.tema-pulso .room-item { animation: temaEntra .7s ease both; }
+body.tema-pulso .room-item:nth-child(2) { animation-delay: .15s; }
+body.tema-pulso .room-item:nth-child(3) { animation-delay: .3s; }
+body.tema-pulso .room-item:nth-child(4) { animation-delay: .45s; }
+body.tema-pulso .room-item:nth-child(n+5) { animation-delay: .6s; }
+body.tema-pulso .app { grid-template-rows: 5.5rem 1fr 3.2rem; }
+body.tema-pulso footer { display: none; }
+body.tema-pulso .tema-ticker { display: flex; align-items: stretch; overflow: hidden; background: #141416; border-top: 1px solid rgba(255, 90, 10, .35); }
+.tema-ticker-rotulo { flex-shrink: 0; display: flex; align-items: center; padding: 0 1.6rem; background: var(--primaria); color: #fff; font-weight: 900; font-size: 1.05rem; letter-spacing: .12em; position: relative; z-index: 1; }
+.tema-ticker-janela { flex: 1; overflow: hidden; display: flex; align-items: center; }
+.tema-ticker-trilho { display: flex; white-space: nowrap; padding-left: 2rem; font-size: 1.2rem; font-weight: 600; color: var(--prata); animation: temaTicker 40s linear infinite; }
+.tema-ticker-trilho span { margin-right: 2.5rem; }
+.tema-ticker-trilho .tema-sep { color: var(--primaria-claro); }
+
+/* =========================================================
+   CINEMA
+========================================================= */
+body.tema-cinema .app { grid-template-rows: 1fr; }
+/* o aviso já traz a marca: no cinema o topo some e o relógio vai para a barra de baixo */
+body.tema-cinema header { display: none; }
+body.tema-cinema footer { display: none; }
+body.tema-cinema main { padding: 0; grid-row: 1; }
+body.tema-cinema .top-row { grid-template-columns: 1fr; }
+body.tema-cinema .carousel-panel { border-radius: 0; border: 0; box-shadow: none; grid-template-rows: 1fr; }
+body.tema-cinema .carousel-panel > .panel-header { display: none; }
+body.tema-cinema .carousel-dots { bottom: 11.5rem; }
+body.tema-cinema .slide-overlay { padding-bottom: 12rem; }
+body.tema-cinema .side-col { position: fixed; left: 2rem; right: 2rem; bottom: 1.5rem; height: 8.5rem; z-index: 50;
+    display: grid; grid-template-columns: auto 1fr 1.4fr; grid-template-rows: 1fr; }
+body.tema-cinema .side-col.sem-atendimento { grid-template-columns: auto 1fr; }
+body.tema-cinema .tema-relogio { display: flex; flex-direction: column; justify-content: center; padding: 0 1.8rem; border-radius: 1.3rem;
+    background: linear-gradient(150deg, var(--primaria-claro), var(--primaria-escuro)); color: #fff; }
+body.tema-cinema .tema-relogio-saudacao { font-size: 1rem; }
+body.tema-cinema .tema-relogio-hora { font-size: 3.4rem; }
+body.tema-cinema .tema-relogio-data { font-size: .95rem; }
+body.tema-cinema.cena-agenda .tema-relogio { display: none; }
+body.tema-cinema .side-col > .panel { background: rgba(16, 16, 18, .82); border-color: rgba(255, 255, 255, .14); grid-template-rows: 1fr; }
+body.tema-cinema .side-col .panel-header { display: none; }
+body.tema-cinema .attend-body { min-height: 0; padding: .7rem 1.2rem; }
+body.tema-cinema .attend-big { width: 6.6rem; height: 6.6rem; }
+body.tema-cinema .rooms-body { overflow: hidden; padding: .8rem; }
+body.tema-cinema .rooms-list { grid-template-columns: 1fr 1fr; }
+body.tema-cinema .room-item:nth-child(n+3) { display: none; }
+/* cena "Agenda do dia" em tela cheia (a cada minuto, por 12 s) */
+body.tema-cinema.cena-agenda .side-col { grid-template-columns: 1fr; top: 0; left: 0; right: 0; bottom: 0; height: auto; z-index: 55;
+    grid-template-columns: 1fr; padding: 8rem 5rem 4rem; animation: temaFade .8s ease both;
+    background: radial-gradient(ellipse 70rem 40rem at 85% 0%, rgba(255, 90, 10, .25), transparent 60%), #0d0d10; }
+body.tema-cinema.cena-agenda .attend-panel { display: none; }
+body.tema-cinema.cena-agenda .rooms-panel { background: transparent; border: 0; box-shadow: none; grid-template-rows: auto 1fr; }
+body.tema-cinema.cena-agenda .rooms-panel .panel-header { display: flex; background: none; border: 0; padding: 0 0 1.5rem; }
+body.tema-cinema.cena-agenda .rooms-panel .panel-header-title { font-size: 3rem; }
+body.tema-cinema.cena-agenda .rooms-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+body.tema-cinema.cena-agenda .room-item { padding: 1.4rem; animation: temaEntra .7s ease both; }
+body.tema-cinema.cena-agenda .room-item:nth-child(n+3) { display: grid; }
+body.tema-cinema.cena-agenda .room-item:nth-child(n+10) { display: none; }
+body.tema-cinema.cena-agenda .room-name { font-size: 1.8rem; }
+body.tema-cinema.cena-agenda .room-meta { font-size: 1.2rem; }
+
+/* =========================================================
+   MOSAICO
+========================================================= */
+body.tema-mosaico .app { grid-template-rows: 1fr; }
+body.tema-mosaico header, body.tema-mosaico footer { display: none; }
+body.tema-mosaico main { padding: 1.5rem; grid-row: 1; }
+body.tema-mosaico .top-row { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+body.tema-mosaico .side-col { display: contents; }
+body.tema-mosaico .carousel-panel { grid-column: 1 / 4; grid-row: 1 / 3; grid-template-rows: 1fr; }
+body.tema-mosaico .carousel-panel > .panel-header { display: none; }
+body.tema-mosaico .tema-relogio { display: flex; grid-column: 4; grid-row: 1; flex-direction: column; justify-content: space-between;
+    padding: 1.4rem 1.6rem; border-radius: 1.3rem; background: linear-gradient(150deg, var(--primaria-claro), var(--primaria-escuro)); color: #fff; }
+body.tema-mosaico .sem-atendimento .tema-relogio { grid-row: 1 / 3; }
+.tema-relogio-saudacao { font-size: 1.5rem; font-weight: 800; }
+.tema-relogio-hora { font-size: 5.6rem; font-weight: 900; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.tema-relogio-data { font-size: 1.2rem; font-weight: 700; opacity: .9; }
+body.tema-mosaico .attend-panel { grid-column: 4; grid-row: 2; }
+body.tema-mosaico .attend-body { grid-template-columns: 1fr; min-height: 0; padding: .8rem 1.2rem; grid-row-gap: .6rem; row-gap: .6rem; }
+body.tema-mosaico .attend-big { width: auto; height: auto; padding: .5rem; flex-direction: row; justify-content: flex-start; }
+body.tema-mosaico .attend-big-num { font-size: 3.2rem; margin-right: .8rem; }
+body.tema-mosaico .attend-cliente:nth-child(n+3), body.tema-mosaico .attend-depto { display: none; }
+body.tema-mosaico .rooms-panel { grid-column: 1 / 3; grid-row: 3; }
+body.tema-mosaico .rooms-body { overflow: hidden; display: flex; align-items: center; }
+body.tema-mosaico .rooms-list { width: 100%; }
+body.tema-mosaico .room-item { display: none; padding: 1rem 1.4rem; }
+body.tema-mosaico .room-item.tema-mostrar { display: grid; animation: temaVira .7s ease both; transform-origin: top; }
+body.tema-mosaico .room-name { font-size: 2rem; }
+body.tema-mosaico .room-meta { font-size: 1.2rem; }
+body.tema-mosaico .tema-prox { display: flex; grid-column: 3; grid-row: 3; flex-direction: column; align-items: flex-start; justify-content: space-between; }
+body.tema-mosaico .tema-prox .tema-prox-quando { text-align: left; margin-left: 0; }
+body.tema-mosaico .tema-prox .tema-prox-nome { white-space: normal; }
+body.tema-mosaico .tema-prox .tema-prox-tempo { font-size: 3.4rem; }
+body.tema-mosaico .tema-prox.tema-vazio { background: rgba(255, 255, 255, .04); border: 1px solid var(--borda-fraca); justify-content: center; align-items: center; }
+body.tema-mosaico .tema-prox.tema-vazio::after { content: "Sem mais reuniões hoje"; font-size: 1.2rem; font-weight: 700; color: var(--texto-medio); }
+body.tema-mosaico .tema-recado { display: flex; grid-column: 4; grid-row: 3; flex-direction: column; justify-content: space-between;
+    padding: 1.4rem 1.6rem; border-radius: 1.3rem; background: #f4f4f5; color: #141416; }
+.tema-recado-rot { font-size: .8rem; font-weight: 900; letter-spacing: .14em; color: #c2410c; }
+.tema-recado-txt { font-size: 1.5rem; font-weight: 800; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+.tema-recado-pe { font-size: .9rem; font-weight: 600; color: #5b5c5e; }
+
+/* =========================================================
+   LINHA DO DIA
+========================================================= */
+body.tema-linha .top-row { grid-template-columns: 1.55fr 1fr; }
+body.tema-linha .carousel-panel { grid-template-rows: auto 1fr 9.5rem; }
+body.tema-linha .tema-progresso { bottom: 9.5rem; }
+body.tema-linha .carousel-dots { bottom: 10.5rem; }
+body.tema-linha .tema-miniaturas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: .9rem; gap: .9rem; padding: .9rem 1rem; background: #0b0b0d; }
+.tema-mini { position: relative; overflow: hidden; border-radius: .8rem; border: .18rem solid transparent; background: #000; opacity: .55; }
+.tema-mini.no-ar { border-color: var(--primaria); opacity: 1; }
+.tema-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tema-mini-video { height: 100%; display: flex; align-items: center; justify-content: center; padding: .5rem; text-align: center; font-weight: 700; color: var(--texto-medio); }
+.tema-mini-video i { margin-right: .5rem; color: var(--primaria-claro); }
+.tema-mini span { position: absolute; left: .6rem; bottom: .5rem; padding: .15rem .6rem; border-radius: 999px; background: rgba(0, 0, 0, .75); font-size: .75rem; font-weight: 900; letter-spacing: .08em; }
+body.tema-linha .slide:not(.slide-video) { opacity: 1; transform: translateX(100%); transition: transform 1s cubic-bezier(.65, 0, .35, 1), visibility 1s; }
+body.tema-linha .slide.active:not(.slide-video) { transform: translateX(0); }
+body.tema-linha .slide.leaving-left:not(.slide-video) { transform: translateX(-100%); opacity: 1; }
+body.tema-linha .slide.leaving-right:not(.slide-video) { transform: translateX(100%); opacity: 1; }
+body.tema-linha .slide.entering-right:not(.slide-video) { transform: translateX(100%); transition: none; }
+body.tema-linha .slide.entering-left:not(.slide-video) { transform: translateX(-100%); transition: none; }
+body.tema-linha .slide img { transform: none; }
+/* atendimento vira uma bolha sobre o aviso */
+body.tema-linha .side-col { grid-template-rows: 1fr; }
+body.tema-linha .attend-panel { position: fixed; top: 12.2rem; right: 49.4rem; z-index: 50; border-radius: 4rem; grid-template-rows: 1fr;
+    background: linear-gradient(135deg, rgba(30, 30, 34, .92), rgba(17, 17, 20, .95)); }
+body.tema-linha .attend-panel .panel-header { display: none; }
+body.tema-linha .attend-body { min-height: 0; padding: .5rem; column-gap: 0; grid-column-gap: 0; }
+body.tema-linha .attend-big { width: 5.6rem; height: 5.6rem; border-radius: 50%; }
+body.tema-linha .attend-big-num { font-size: 2.6rem; }
+body.tema-linha .attend-big-label { font-size: .55rem; }
+body.tema-linha .attend-info { max-width: 0; overflow: hidden; transition: max-width .8s cubic-bezier(.65, 0, .35, 1), padding .8s; }
+body.tema-linha .attend-panel.tema-aberta .attend-info { max-width: 40rem; padding: 0 1.4rem 0 1.2rem; }
+body.tema-linha .attend-cliente { white-space: nowrap; }
+/* agenda como linha do tempo */
+body.tema-linha .rooms-body { display: none; }
+body.tema-linha .tema-timeline { display: flex; flex-direction: column; min-height: 0; padding: 1.4rem 1.4rem 1rem 5rem; }
+.tema-tl-area { position: relative; flex: 1; min-height: 0; border-left: 2px solid rgba(255, 255, 255, .12); }
+.tema-tl-hora { position: absolute; left: -4.4rem; right: 0; height: 0; border-top: 1px solid rgba(255, 255, 255, .06); }
+.tema-tl-hora span { position: absolute; left: 0; top: -.6rem; width: 3.6rem; text-align: right; font-size: .9rem; font-weight: 700; color: var(--texto-fraco); }
+.tema-tl-bloco { position: absolute; left: 1rem; right: 0; min-height: 2.6rem; padding: .5rem 1rem; border-radius: .8rem; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center; background: rgba(220, 221, 223, .1); border: 1px solid rgba(220, 221, 223, .3); }
+.tema-tl-bloco b { font-size: 1.15rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tema-tl-bloco span { font-size: .95rem; font-weight: 700; color: var(--primaria-claro); }
+.tema-tl-bloco.ocupada { background: rgba(255, 118, 118, .14); border-color: rgba(255, 118, 118, .55); }
+.tema-tl-bloco.ocupada span { color: var(--vermelho); }
+.tema-tl-bloco.reservada { background: rgba(255, 171, 74, .12); border-color: rgba(255, 171, 74, .55); }
+.tema-tl-bloco.reservada span { color: var(--ambar); }
+.tema-tl-vazio { position: absolute; left: 1rem; top: 45%; font-size: 1.2rem; font-weight: 600; color: var(--texto-medio); }
+.tema-tl-agora { position: absolute; left: -.5rem; right: 0; height: 0; border-top: .2rem solid var(--primaria); z-index: 3; transition: top 1s linear; }
+.tema-tl-agora i { position: absolute; left: 0; top: -.55rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--primaria); }
+.tema-tl-agora span { position: absolute; right: 0; top: -1rem; padding: .15rem .6rem; border-radius: .4rem; background: var(--primaria); font-size: .8rem; font-weight: 900; letter-spacing: .06em; }
+.tema-tl-depois { margin-top: 1rem; font-size: 1rem; font-weight: 600; color: var(--texto-medio); }
+.tema-tl-depois b { color: var(--primaria-claro); }
+
+/* TV em pé: os temas voltam ao layout padrão empilhado */
+@media (orientation: portrait) {
+    body.tema-cinema .side-col, body.tema-linha .attend-panel { position: static; height: auto; }
+    body.tema-mosaico .top-row { grid-template-columns: 1fr; grid-template-rows: none; }
+    body.tema-mosaico .top-row > *, body.tema-mosaico .side-col > * { grid-column: auto; grid-row: auto; }
+}
