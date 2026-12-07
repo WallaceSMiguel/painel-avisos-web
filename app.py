@@ -188,6 +188,8 @@ CONFIG_PADRAO = {
     "mostrar_atendimento": "sim",
     "max_clientes_card": "3",
     "ocultar_reunioes_passadas": "nao",
+    "tema_tv": "atual",             # layout da TV: atual, pulso, cinema, mosaico, linha
+    "recados_tv": "",               # faixa de recados (tema Pulso), um por linha
     # alerta de novo atendimento na TV
     "alerta_ativo": "sim",          # liga/desliga a função inteira
     "alerta_card": "sim",           # card no meio da tela
@@ -964,6 +966,8 @@ def api_painel():
             "empresa_subtitulo": c.get("empresa_subtitulo", ""),
             "rodape": c.get("rodape", ""),
             "tempo_imagem": padrao,
+            "tema_tv": c.get("tema_tv") or "atual",
+            "recados_tv": c.get("recados_tv", ""),
         },
     })
     resp.headers["Cache-Control"] = "no-store"
@@ -1518,11 +1522,12 @@ def leitor_baixar_extensao():
 
 
 CHAVES_EDITAVEIS = {"empresa_titulo", "empresa_subtitulo", "rodape", "tempo_imagem", "mostrar_atendimento",
-                    "max_clientes_card", "ocultar_reunioes_passadas",
+                    "max_clientes_card", "ocultar_reunioes_passadas", "tema_tv", "recados_tv",
                     "alerta_ativo", "alerta_card", "alerta_som", "alerta_voz", "alerta_volume",
                     "alerta_duracao", "alerta_repetir_min"}
 CHAVES_SIM_NAO = {"mostrar_atendimento", "ocultar_reunioes_passadas",
                   "alerta_ativo", "alerta_card", "alerta_som", "alerta_voz"}
+TEMAS_TV = {"atual", "pulso", "cinema", "mosaico", "linha"}
 LIMITES_NUM = {"tempo_imagem": (1, 600), "max_clientes_card": (1, 8), "alerta_volume": (0, 100),
                "alerta_duracao": (4, 120), "alerta_repetir_min": (0, 240)}
 
@@ -1544,7 +1549,9 @@ def api_config():
                     return jsonify({"erro": f"Valor inválido em {k}."}), 400
             if k in CHAVES_SIM_NAO:
                 v = "sim" if v in (True, "sim", "1", 1, "true") else "nao"
-            cfg_salvar(k, texto(v)[:300], con)
+            if k == "tema_tv" and v not in TEMAS_TV:
+                v = "atual"
+            cfg_salvar(k, texto(v)[:1000 if k == "recados_tv" else 300], con)
         con.commit()
         registrar("Alterou as configurações do painel")
     c = cfg_todas()
