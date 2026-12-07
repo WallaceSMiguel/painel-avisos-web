@@ -1542,6 +1542,8 @@ def api_config():
             if k not in CHAVES_EDITAVEIS:
                 continue
             if k in LIMITES_NUM:
+                if v is None or texto(v) == "":
+                    continue            # campo vazio (página ainda carregando): mantém o valor atual
                 minimo, maximo = LIMITES_NUM[k]
                 try:
                     v = max(minimo, min(maximo, int(v)))
