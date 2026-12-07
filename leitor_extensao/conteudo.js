@@ -131,6 +131,11 @@
   // o serviço da extensão pede uma leitura a cada 30 s (mesmo com a aba em segundo plano)
   chrome.runtime.onMessage.addListener((msg, _remetente, responder) => {
     if (msg && msg.tipo === "ler") {
+      // só na janela de leitura da própria extensão: deixa a aba Pendentes selecionada
+      if (msg.abrirPendentes) {
+        const aba = document.querySelector('[data-qe-id="attendance-tab-pending"]');
+        if (aba && !/active-true/.test(aba.className)) aba.click();
+      }
       let dados = null;
       try { dados = lerTela(); } catch (e) { dados = null; }
       responder({ dados });

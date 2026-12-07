@@ -233,47 +233,79 @@ const URLS_MESSENGER = ["https://app.gestta.com.br/*", "https://onvio.com.br/*",
 
 // pede a leitura para a aba; se a extensão foi atualizada depois que a aba abriu,
 // o leitor ainda não está na página: coloca ele lá e tenta de novo
-async function lerAba(aba) {
+async function lerAba(aba, abrirPendentes) {
+  const pedido = { tipo: "ler", abrirPendentes: !!abrirPendentes };
   try {
-    return await chrome.tabs.sendMessage(aba.id, { tipo: "ler" });
+    return await chrome.tabs.sendMessage(aba.id, pedido);
   } catch (e) {
     if (!/gestta\.com\.br/.test(aba.url || "")) return null;
     try {
       await chrome.scripting.executeScript({ target: { tabId: aba.id, allFrames: true }, files: ["manter_ativo.js"], world: "MAIN" });
       await chrome.scripting.executeScript({ target: { tabId: aba.id, allFrames: true }, files: ["conteudo.js"] });
-      return await chrome.tabs.sendMessage(aba.id, { tipo: "ler" });
+      return await chrome.tabs.sendMessage(aba.id, pedido);
     } catch (e2) {
       return null;
     }
   }
 }
 
+// Janela só de leitura: uma janela do Messenger minimizada e sem som, sempre na aba
+// Pendentes. Assim os nomes chegam à TV mesmo quando o atendente está em
+// "Em atendimento" ou dentro de uma conversa na aba dele.
+const URL_PENDENTES = "https://app.gestta.com.br/attendance/#/chat/pending";
+
+async function abaDeLeitura() {
+  const { aba_leitura } = await chrome.storage.session.get("aba_leitura");
+  if (!aba_leitura) return null;
+  try { return await chrome.tabs.get(aba_leitura); } catch (e) { return null; }
+}
+
+async function criarJanelaDeLeitura() {
+  try {
+    const janela = await chrome.windows.create({ url: URL_PENDENTES, state: "minimized", focused: false });
+    const aba = janela.tabs && janela.tabs[0];
+    if (!aba) return;
+    await chrome.tabs.update(aba.id, { muted: true, autoDiscardable: false });
+    await chrome.storage.session.set({ aba_leitura: aba.id });
+  } catch (e) { /* tenta de novo na próxima rodada */ }
+}
+
 async function rodada() {
   const abas = await chrome.tabs.query({ url: URLS_MESSENGER });
+  const leitura = await abaDeLeitura();
   const { falhas_aba = {} } = await chrome.storage.session.get("falhas_aba");
-  let leu = false;
+  let comNomes = null;      // leitura com a aba Pendentes aberta (tem os nomes)
+  let soNumeros = null;     // leitura de outra aba (só a quantidade)
+  let atendenteLogado = false;
   for (const aba of abas) {
     // não deixa o Chrome descartar a aba do Messenger para economizar memória
     if (aba.autoDiscardable !== false) chrome.tabs.update(aba.id, { autoDiscardable: false }).catch(() => {});
     // aba já descartada (fica cinza / "recarregar"): carrega de novo em segundo plano
     if (aba.discarded) { chrome.tabs.reload(aba.id).catch(() => {}); continue; }
 
-    const resp = await lerAba(aba);
+    const ehLeitura = leitura && aba.id === leitura.id;
+    const resp = await lerAba(aba, ehLeitura);
     if (resp && resp.dados) {
       falhas_aba[aba.id] = 0;
-      if (!leu) { await processar(resp.dados); leu = true; }
+      if (!ehLeitura) atendenteLogado = true;
+      if (resp.dados.aba_pendentes_aberta) { if (!comNomes) comNomes = resp.dados; }
+      else if (!soNumeros) soNumeros = resp.dados;
       continue;
     }
-    // a página do Messenger não responde há ~2 min e o atendente não está nela: recarrega
+    // a página do Messenger não responde há ~2 min e ninguém está nela: recarrega
     falhas_aba[aba.id] = (falhas_aba[aba.id] || 0) + 1;
     if (falhas_aba[aba.id] >= 4 && !aba.active && /gestta\.com\.br/.test(aba.url || "")) {
       falhas_aba[aba.id] = 0;
       chrome.tabs.reload(aba.id).catch(() => {});
     }
   }
+  // o atendente está com o Messenger aberto, mas fora da aba Pendentes: abre a janela de leitura
+  if (!comNomes && atendenteLogado && !leitura) await criarJanelaDeLeitura();
+
+  const dados = comNomes || soNumeros;
   const semResposta = ((await chrome.storage.session.get("sem_resposta")).sem_resposta || 0);
-  await chrome.storage.session.set({ falhas_aba, sem_resposta: leu ? 0 : semResposta + 1 });
-  if (leu) return;
+  await chrome.storage.session.set({ falhas_aba, sem_resposta: dados ? 0 : semResposta + 1 });
+  if (dados) { await processar(dados); return; }
   // só avisa a TV depois de ~1,5 min sem conseguir ler (evita piscar)
   if (semResposta + 1 < 3) return;
   await carregarEstado();

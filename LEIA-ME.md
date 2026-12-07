@@ -36,7 +36,7 @@ O atendente faz o login no Onvio **como sempre faz** e deixa o Messenger aberto 
 Como funciona:
 
 - a extensão só **lê** a tela: não clica, não troca de aba e não responde nada;
-- os nomes aparecem quando a aba **Pendentes** está selecionada. Em outra aba, vai só a quantidade e a TV mantém os últimos nomes;
+- para ler os nomes mesmo quando o atendente está em "Em atendimento" ou numa conversa, a extensão abre uma janela do Messenger **minimizada e sem som**, sempre na aba **Pendentes**. Não feche essa janela;
 - ela envia quando a lista muda e a cada 30 segundos, mesmo com a aba em segundo plano. O atendente pode trabalhar em outras abas: a extensão faz o Messenger "achar" que está sempre visível (para não se desconectar), impede o Chrome de descartar a aba e recarrega a aba sozinha se ela parar de responder;
 - se o Messenger for fechado, a TV mostra "Abra o Messenger (Onvio) no Chrome do atendimento";
 - instale em **um Chrome só** (por exemplo, o da recepção). Dois Chromes enviando ao mesmo tempo fazem a TV alternar entre as listas;
